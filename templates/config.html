@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Config — Buyer Scraper{% endblock %}
+{% block page_title %}Configuration{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 580px;">
+
+  <div class="card">
+    <div class="card__title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </div>
+
+    <form method="POST" action="{{ url_for('config.config_save') }}">
+      <div style="display:flex; flex-direction:column; gap:18px;">
+
+        <div class="form-group">
+          <label for="api_key">Claude API Key</label>
+          <input type="password" id="api_key" name="api_key"
+                 placeholder="sk-ant-…"
+                 value="{{ config.api_key or '' }}" />
+          <small style="color:var(--text-muted); font-size:12px; margin-top:2px;">
+            Used once per new source site to auto-generate an adapter.
+            Get your key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent);">console.anthropic.com</a>.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="database_url">Database URL</label>
+          <input type="text" id="database_url" name="database_url"
+                 value="{{ config.database_url or '' }}"
+                 placeholder="Leave blank to use SQLite (default)" />
+          <small style="color:var(--text-muted); font-size:12px; margin-top:2px;">
+            Leave blank to use the built-in SQLite database. For PostgreSQL:
+            <code style="background:#f1f5f9; padding:1px 5px; border-radius:4px;">postgresql://user:pass@host/dbname</code>
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="proxy_file">Proxy File (optional)</label>
+          <input type="text" id="proxy_file" name="proxy_file"
+                 placeholder="C:\proxies.txt"
+                 value="{{ config.proxy_file or '' }}" />
+          <small style="color:var(--text-muted); font-size:12px; margin-top:2px;">
+            Path to a text file with one proxy URL per line.
+          </small>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn--primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Configuration
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Current config summary -->
+  <div class="card">
+    <div class="card__title">Current Values</div>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr>
+            <td style="color:var(--text-muted); width:140px; font-weight:600;">API Key</td>
+            <td>
+              {% if config.api_key and config.api_key|length > 4 %}
+                <span class="badge badge--green">Set</span>
+                &nbsp;<span style="font-family:monospace; font-size:12px; color:var(--text-muted);">
+                  ••••{{ config.api_key[-4:] }}
+                </span>
+              {% else %}
+                <span class="badge badge--red">Not set</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted); font-weight:600;">Database</td>
+            <td style="font-family:monospace; font-size:12px;">
+              {{ config.database_url if config.database_url else 'SQLite (default)' }}
+            </td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-muted); font-weight:600;">Proxy File</td>
+            <td>{{ config.proxy_file if config.proxy_file else '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

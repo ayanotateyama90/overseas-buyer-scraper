@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Buyer Scraper{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── Scrape Form ── -->
+<div class="card">
+  <div class="card__title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    New Scrape
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group" style="grid-column: 1 / -1;">
+      <label for="keyword">Product Keyword</label>
+      <input type="text" id="keyword" placeholder="e.g. olive oil, leather shoes, solar panels" />
+    </div>
+
+    <div class="form-group">
+      <label for="country">Target Country</label>
+      <select id="country">
+        <option value="">— Select —</option>
+        {% for code, name in countries %}
+          <option value="{{ code }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="source">Source</label>
+      <select id="source">
+        <option value="">All active sources</option>
+        {% for s in sources %}{% if s.status == 'active' %}
+          <option value="{{ s.name }}">{{ s.name }}</option>
+        {% endif %}{% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="buyer_type">Buyer Type</label>
+      <select id="buyer_type">
+        <option value="">Any</option>
+        <option value="importer">Importer</option>
+        <option value="distributor">Distributor</option>
+        <option value="retailer">Retailer</option>
+        <option value="wholesaler">Wholesaler</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="size">Company Size</label>
+      <select id="size">
+        <option value="">Any</option>
+        <option value="small">Small</option>
+        <option value="mid">Mid</option>
+        <option value="large">Large</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="hs_code">HS Code</label>
+      <input type="text" id="hs_code" placeholder="e.g. 1509.10" />
+    </div>
+
+    <div class="form-group">
+      <label for="max_results">Max Results</label>
+      <input type="text" id="max_results" value="500" />
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" id="start-btn" onclick="startScrape()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Start Scrape
+    </button>
+    <span id="start-status" style="font-size:13px;"></span>
+  </div>
+</div>
+
+<!-- ── Live Results Panel (hidden until scrape starts) ── -->
+<div id="live-panel" class="card">
+  <div class="card__title">
+    <span class="dot dot--blue" id="live-dot"></span>
+    Live Results
+    <span id="run-badge" class="badge badge--blue" style="margin-left: auto; font-family: monospace; font-weight: 600;"></span>
+  </div>
+
+  <div class="live-meta">
+    <div>
+      <div id="record-count">0</div>
+      <div id="count-label">Records found</div>
+    </div>
+    <div class="live-meta__progress">
+      <div class="live-meta__progress-label" id="progress-label">Waiting…</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="export-bar" class="export-bar" style="display:none;">
+    <span class="export-bar__label">Export:</span>
+    <a id="export-csv-btn" class="btn btn--ghost btn--sm" href="#">CSV</a>
+    <a id="export-xlsx-btn" class="btn btn--ghost btn--sm" href="#">Excel</a>
+    <a id="view-results-btn" class="btn btn--primary btn--sm" href="#">View All Results →</a>
+  </div>
+
+  <div class="table-wrap" style="margin-top: 14px;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">#</th>
+          <th>Company</th>
+          <th>Location</th>
+          <th>Email</th>
+          <th>Website</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="live-tbody">
+        <tr>
+          <td colspan="6" style="text-align:center; color:var(--text-muted); padding: 28px 0;">
+            Start a scrape to see results here.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

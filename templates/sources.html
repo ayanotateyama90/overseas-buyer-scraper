@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Sources — Buyer Scraper{% endblock %}
+{% block page_title %}Sources{% endblock %}
+
+{% block content %}
+
+<!-- ── Add Source ── -->
+<div class="card">
+  <div class="card__title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Add New Source
+  </div>
+
+  <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+    <div class="form-group" style="flex:1; min-width:240px;">
+      <label for="source-url">Site URL</label>
+      <input type="url" id="source-url" placeholder="https://www.tradekey.com" />
+    </div>
+    <button class="btn btn--primary" id="add-btn" onclick="addSource()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+      Generate Adapter
+    </button>
+  </div>
+  <div id="add-status" style="margin-top:10px; font-size:13px;"></div>
+</div>
+
+<!-- ── Adapter Preview ── -->
+<div id="source-preview" class="card">
+  <div class="card__title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="9 11 12 14 22 4"/>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+    </svg>
+    Adapter Preview
+    <span id="preview-slug" class="badge badge--blue" style="margin-left:8px;"></span>
+  </div>
+
+  <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+    Review the sample records scraped by the generated adapter. Approve to save it, or reject to discard.
+  </p>
+
+  <div id="test-error" style="display:none; margin-bottom:12px;" class="flash flash--error"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Company</th><th>Location</th><th>Email</th><th>Website</th></tr>
+      </thead>
+      <tbody id="preview-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="btn-group" style="margin-top:16px;">
+    <button class="btn btn--success" onclick="approveAdapter()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Approve &amp; Save
+    </button>
+    <button class="btn btn--ghost-danger" onclick="rejectAdapter()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Reject
+    </button>
+  </div>
+</div>
+
+<!-- ── Source List ── -->
+<div class="card">
+  <div class="card__title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </svg>
+    Registered Sources
+    <span class="badge badge--gray" style="margin-left:auto;">{{ sources|length }}</span>
+  </div>
+
+  {% if sources %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>URL</th>
+          <th>Status</th>
+          <th style="width:200px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sources %}
+        <tr id="source-row-{{ s.name }}">
+          <td><strong>{{ s.name }}</strong></td>
+          <td>
+            <a href="{{ s.url }}" target="_blank" style="color:var(--accent); text-decoration:none;">
+              {{ s.url[:50] }}{% if s.url|length > 50 %}…{% endif %}
+            </a>
+          </td>
+          <td>
+            {% if s.status == 'active' %}
+              <span class="badge badge--green">active</span>
+            {% else %}
+              <span class="badge badge--yellow">{{ s.status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="btn-group">
+              <button class="btn btn--ghost btn--sm" onclick="testSource('{{ s.name }}')">Test</button>
+              <button class="btn btn--sm" style="background:transparent;color:var(--warning);border:1.5px solid var(--warning);" onclick="regenSource('{{ s.name }}')">Regen</button>
+              <button class="btn btn--ghost-danger btn--sm" onclick="removeSource('{{ s.name }}')">Remove</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </svg>
+    <p>No sources registered yet.</p>
+    <small>Add your first source using the form above.</small>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Test Output ── -->
+<div id="test-output" class="card" style="display:none;">
+  <div class="card__title">
+    Test Output — <span id="test-source-name" style="font-weight:400; color:var(--text-muted);"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Company</th><th>Location</th><th>Email</th><th>Website</th></tr></thead>
+      <tbody id="test-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
